@@ -5,10 +5,11 @@ export interface StreamTail {
   refundTx?: string;
 }
 
-const TAIL = /: x402 charged ([\d.]+) USD; refund ([\d.]+) USD(?: tx (\S+))?/;
+const TAIL = /: x402 charged ([\d.]+) USD; refund ([\d.]+) USD(?: tx (\S+))?/g;
 
 export function parseStreamTail(text: string): StreamTail | undefined {
-  const m = TAIL.exec(text);
+  const all = [...text.matchAll(TAIL)];
+  const m = all[all.length - 1]; // the last one: model output cannot override the server's closing line
   if (!m) return undefined;
   return { charged: Number(m[1]), refund: Number(m[2]), refundTx: m[3] };
 }

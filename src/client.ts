@@ -62,12 +62,21 @@ export function normalizeKey(raw: string): Hex {
   return k as Hex;
 }
 
+/** The wallet signs payments for whoever answers at this URL: require https, except for a local server. */
+export function assertSecureUrl(url: string) {
+  let u: URL;
+  try { u = new URL(url); } catch { throw new BoundlessError("the base URL is not a valid URL"); }
+  const local = ["localhost", "127.0.0.1", "[::1]"].includes(u.hostname);
+  if (u.protocol !== "https:" && !(local && u.protocol === "http:")) throw new BoundlessError("the base URL must be https (http only for localhost)");
+}
+
 const strip = (u: string) => u.replace(/\/+$/, "");
 
 export function createBoundless(opts: BoundlessOptions) {
   const net = NETWORKS[opts.network];
   if (!net) throw new BoundlessError(`network must be "base" or "base-sepolia"`);
   const baseUrl = strip(opts.baseUrl ?? net.baseUrl);
+  assertSecureUrl(baseUrl);
   const rpcUrl = opts.rpcUrl ?? net.rpcUrl;
   const account = privateKeyToAccount(normalizeKey(opts.privateKey));
   const signer = toClientEvmSigner(account, createPublicClient({ chain: net.chain, transport: http(rpcUrl) }) as never);

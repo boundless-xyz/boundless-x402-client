@@ -1,5 +1,5 @@
 {
-  "name": "boundless-x402-client",
+  "name": "@boundless.md/x402-client",
   "version": "0.1.0",
   "description": "Pay Boundless inference per request in USDC on Base over x402, from a local OpenAI-compatible proxy or TypeScript code.",
   "license": "MIT",
@@ -8,7 +8,8 @@
   "types": "dist/index.d.ts",
   "exports": { ".": { "types": "./dist/index.d.ts", "import": "./dist/index.js" } },
   "bin": { "boundless-x402-client": "dist/cli.js" },
-  "files": ["dist", "README.md", "LICENSE"],
+  "files": ["dist"],
+  "publishConfig": { "access": "public" },
   "engines": { "node": ">=20" },
   "repository": { "type": "git", "url": "git+https://github.com/boundless-xyz/boundless-x402-client.git" },
   "scripts": {

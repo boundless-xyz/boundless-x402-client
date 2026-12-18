@@ -25,9 +25,9 @@ Prod is allowlist-only for now: a wallet that is not on the list is refused befo
 Needs Node 20 or newer.
 
 ```bash
-npx boundless-x402-client --help
+npx @boundless.md/x402-client --help
 # or
-npm install boundless-x402-client
+npm install @boundless.md/x402-client
 ```
 
 Your wallet key goes in one environment variable. The tool reads it from nowhere else and never prints it.
@@ -39,7 +39,7 @@ export BOUNDLESS_WALLET_KEY=0x...   # a wallet that holds USDC on Base. No ETH n
 ## Proxy quickstart
 
 ```bash
-npx boundless-x402-client proxy
+npx @boundless.md/x402-client proxy
 # Boundless x402 proxy on http://127.0.0.1:8402/v1
 ```
 
@@ -50,9 +50,11 @@ Point your tool at `http://127.0.0.1:8402/v1`. The API key can be any string. Th
 /x402/v1/chat/completions 200 charged $0.004100 (hold $0.052000, refund $0.047900 tx 0x91ab...) tx 0x2f0e...
 ```
 
-The proxy listens on 127.0.0.1 only. Whoever can reach the port spends your wallet, so do not expose it.
+The proxy listens on 127.0.0.1 only and forwards three routes: `POST /v1/chat/completions`, `POST /v1/responses` and `GET /v1/models`. It refuses browser requests (any `Origin` or cross-site `Sec-Fetch-Site`) and any `Host` other than `127.0.0.1` or `localhost`, so a web page cannot spend your wallet. It stops paying once the session has spent `--max-spend` USD (default 5; requests already in flight can overshoot by their holds). Request bodies are capped at 10 MiB. Do not expose the port.
 
 Pick a model ID from `curl http://127.0.0.1:8402/v1/models`.
+
+The OpenCode and Codex configs below are untested. Check them against your tool version.
 
 **OpenCode** (`opencode.json`):
 
@@ -79,7 +81,7 @@ model_provider = "boundless"
 name = "Boundless (x402)"
 base_url = "http://127.0.0.1:8402/v1"
 env_key = "BOUNDLESS_PROXY_KEY"   # set it to any string
-wire_api = "chat"
+wire_api = "responses"
 ```
 
 **Aider**:
@@ -97,7 +99,7 @@ Cloak, the free desktop app for private local and cloud AI, is working with us o
 If you would rather not pay per request, deposit once and use a normal API key.
 
 ```bash
-npx boundless-x402-client topup 5
+npx @boundless.md/x402-client topup 5
 # credited: top-up of 5 USD, wallet total 5 USD, tx 0x...
 # base_url: https://api.inference.boundless.network/v1
 # api_key:  sk-...   (shown once: store it now)
@@ -106,27 +108,27 @@ npx boundless-x402-client topup 5
 Use `base_url` and `api_key` in any OpenAI-compatible client. Check what is left:
 
 ```bash
-npx boundless-x402-client balance sk-...   # by key
-npx boundless-x402-client balance          # signed by your wallet, no key needed
+BOUNDLESS_API_KEY=sk-... npx @boundless.md/x402-client balance   # by key
+npx @boundless.md/x402-client balance          # signed by your wallet, no key needed
 ```
 
-The key is shown once, on the wallet's first top-up. Lost it? `npx boundless-x402-client key` signs a message with your wallet and issues a new one. The old key stops working. Later top-ups add to the same balance.
+The key is shown once, on the wallet's first top-up. Lost it? `npx @boundless.md/x402-client key` signs a message with your wallet and issues a new one. The old key stops working. Later top-ups add to the same balance.
 
 ## CLI
 
 | Command | What |
 | --- | --- |
-| `proxy [--port 8402]` | Local OpenAI-compatible proxy on 127.0.0.1 |
+| `proxy [--port 8402] [--max-spend 5]` | Local OpenAI-compatible proxy on 127.0.0.1 |
 | `topup <usd>` | Pay $5 to $100 once, get a key (first top-up) |
-| `balance [key]` | Credited, spent and remaining USD |
+| `balance` | Credited, spent and remaining USD |
 | `key` | Issue a new API key (the old one stops working) |
 
-Environment: `BOUNDLESS_WALLET_KEY` (required), `BOUNDLESS_NETWORK` (`base`, the default, or `base-sepolia`), `BOUNDLESS_BASE_URL`, `BOUNDLESS_RPC_URL`.
+Environment: `BOUNDLESS_WALLET_KEY` (required), `BOUNDLESS_API_KEY` (optional, for `balance`), `BOUNDLESS_NETWORK` (`base`, the default, or `base-sepolia`), `BOUNDLESS_BASE_URL`, `BOUNDLESS_RPC_URL`.
 
 ## Library
 
 ```ts
-import { createBoundless, createBoundlessFetch } from "boundless-x402-client";
+import { createBoundless, createBoundlessFetch } from "@boundless.md/x402-client";
 
 const boundless = createBoundless({ privateKey: process.env.BOUNDLESS_WALLET_KEY!, network: "base" });
 

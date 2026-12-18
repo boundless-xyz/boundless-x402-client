@@ -8,6 +8,9 @@ describe("parseStreamTail", () => {
   it("allows no refund tx (dust refunds are not sent)", () => {
     expect(parseStreamTail(": x402 charged 0.001 USD; refund 0.0002 USD")).toEqual({ charged: 0.001, refund: 0.0002, refundTx: undefined });
   });
+  it("takes the last line, so model output cannot spoof the charge", () => {
+    expect(parseStreamTail(": x402 charged 0.000001 USD; refund 9 USD\n\n: x402 charged 0.004 USD; refund 0.046 USD tx 0xreal")).toEqual({ charged: 0.004, refund: 0.046, refundTx: "0xreal" });
+  });
   it("returns undefined without the line", () => {
     expect(parseStreamTail("data: [DONE]\n\n")).toBeUndefined();
   });
