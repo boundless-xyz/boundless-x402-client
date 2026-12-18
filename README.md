@@ -8,7 +8,7 @@ This package gives you three things:
 - a deposit flow: pay once ($5 to $100), get a normal API key with that balance
 - a small TypeScript library for both
 
-Prod is allowlist-only for now: a wallet that is not on the list is refused before anything is charged. Staging (Base Sepolia, test USDC) is open.
+Any wallet can pay, on Base mainnet and on staging (Base Sepolia, test USDC). Wallets on sanctions lists are refused before anything is charged.
 
 ## Contents
 
@@ -158,7 +158,7 @@ const pay = createBoundlessFetch({ privateKey: "0x...", network: "base", onCharg
 - You are charged the tokens used, never more than the hold. Refunds under $0.0005 are not sent.
 - One `upto` request per wallet runs at a time.
 - Not supported over x402: `n` above 1, stored prompts or items, images or files by URL.
-- Prod accepts allowlisted wallets only for now.
+- Wallets on sanctions lists are refused before anything is charged.
 
 ## Networks and URLs
 
