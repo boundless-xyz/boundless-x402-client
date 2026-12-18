@@ -98,7 +98,7 @@ If you would rather not pay per request, deposit once and use a normal API key.
 
 ```bash
 npx boundless-x402-client topup 5
-# top-up of 5 USD ... 
+# credited: top-up of 5 USD, wallet total 5 USD, tx 0x...
 # base_url: https://api.inference.boundless.network/v1
 # api_key:  sk-...   (shown once: store it now)
 ```
@@ -165,7 +165,7 @@ const pay = createBoundlessFetch({ privateKey: "0x...", network: "base", onCharg
 | `base` | Base, `eip155:8453` | https://api.inference.boundless.network |
 | `base-sepolia` | Base Sepolia, `eip155:84532` | https://api.staging.inference.boundless.network |
 
-Boundless x402 docs: https://docs.boundless.network/docs/x402 (see also `GET /x402/setup` on either API).
+For the server details, `GET /x402/setup` on either API returns how to pay as JSON.
 
 ## License
 
