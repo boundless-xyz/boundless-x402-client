@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { createBoundless, BoundlessError } from "./client.js";
+import { balanceByKey, createBoundless, BoundlessError, type BalanceResult } from "./client.js";
 import type { NetworkName } from "./networks.js";
 import { createProxy, formatCharge } from "./proxy.js";
 
@@ -21,13 +21,19 @@ Environment:
   BOUNDLESS_RPC_URL      override the Base RPC
 `;
 
+function printBalance(r: BalanceResult) {
+  console.log(`wallet ${r.wallet}\ncredited ${r.credited_usd} USD, spent ${r.spent_usd} USD, remaining ${r.remaining_usd} USD${Number(r.pending_usd) ? `, pending ${r.pending_usd} USD` : ""}`);
+}
+
 async function main() {
   const [cmd, ...args] = process.argv.slice(2);
   if (!cmd || cmd === "help" || cmd === "--help" || cmd === "-h") return void console.log(USAGE);
-  const pk = process.env.BOUNDLESS_WALLET_KEY;
-  if (!pk) throw new BoundlessError("set BOUNDLESS_WALLET_KEY to the wallet's private key");
   const network = (process.env.BOUNDLESS_NETWORK ?? "base") as NetworkName;
   if (network !== "base" && network !== "base-sepolia") throw new BoundlessError(`BOUNDLESS_NETWORK must be "base" or "base-sepolia"`);
+  const apiKey = process.env.BOUNDLESS_API_KEY?.trim();
+  if (cmd === "balance" && apiKey) return void printBalance(await balanceByKey(apiKey, { network, baseUrl: process.env.BOUNDLESS_BASE_URL }));
+  const pk = process.env.BOUNDLESS_WALLET_KEY;
+  if (!pk) throw new BoundlessError("set BOUNDLESS_WALLET_KEY to the wallet's private key");
   const common = { privateKey: pk, network, baseUrl: process.env.BOUNDLESS_BASE_URL, rpcUrl: process.env.BOUNDLESS_RPC_URL };
 
   if (cmd === "proxy") {
@@ -60,9 +66,7 @@ async function main() {
     return;
   }
   if (cmd === "balance") {
-    const r = await b.balance(process.env.BOUNDLESS_API_KEY);
-    console.log(`wallet ${r.wallet}\ncredited ${r.credited_usd} USD, spent ${r.spent_usd} USD, remaining ${r.remaining_usd} USD${Number(r.pending_usd) ? `, pending ${r.pending_usd} USD` : ""}`);
-    return;
+    return void printBalance(await b.balance());
   }
   if (cmd === "key") {
     const r = await b.recoverKey();
