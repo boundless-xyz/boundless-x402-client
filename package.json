@@ -1,6 +1,6 @@
 {
   "name": "@boundless.md/x402-client",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Pay Boundless inference per request in USDC on Base over x402, from a local OpenAI-compatible proxy or TypeScript code.",
   "license": "MIT",
   "type": "module",

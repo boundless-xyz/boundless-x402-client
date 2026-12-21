@@ -72,6 +72,24 @@ export function assertSecureUrl(url: string) {
 
 const strip = (u: string) => u.replace(/\/+$/, "");
 
+/** Balance by API key alone: no wallet needed. */
+export async function balanceByKey(key: string, opts: { network: NetworkName; baseUrl?: string }): Promise<BalanceResult> {
+  const net = NETWORKS[opts.network];
+  if (!net) throw new BoundlessError(`network must be "base" or "base-sepolia"`);
+  const baseUrl = strip(opts.baseUrl ?? net.baseUrl);
+  assertSecureUrl(baseUrl);
+  const res = await fetch(`${baseUrl}/x402/v1/balance`, { headers: { authorization: `Bearer ${key}` } });
+  const text = await res.text();
+  let body: unknown;
+  try { body = JSON.parse(text); } catch { body = undefined; }
+  if (!res.ok) {
+    const e = (body as { error?: { message?: string; code?: string } | string } | undefined)?.error;
+    const message = typeof e === "string" ? e : e?.message ?? text.slice(0, 300);
+    throw new BoundlessError(`${res.status}: ${message}`, res.status, typeof e === "object" ? e?.code : undefined);
+  }
+  return body as BalanceResult;
+}
+
 export function createBoundless(opts: BoundlessOptions) {
   const net = NETWORKS[opts.network];
   if (!net) throw new BoundlessError(`network must be "base" or "base-sepolia"`);
