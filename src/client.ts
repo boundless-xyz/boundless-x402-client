@@ -70,7 +70,12 @@ export function assertSecureUrl(url: string) {
   if (u.protocol !== "https:" && !(local && u.protocol === "http:")) throw new BoundlessError("the base URL must be https (http only for localhost)");
 }
 
-const strip = (u: string) => u.replace(/\/+$/, "");
+/** Drops trailing slashes without a regex (CodeQL js/polynomial-redos). */
+export const strip = (u: string) => {
+  let end = u.length;
+  while (end > 0 && u[end - 1] === "/") end--;
+  return u.slice(0, end);
+};
 
 /** Balance by API key alone: no wallet needed. */
 export async function balanceByKey(key: string, opts: { network: NetworkName; baseUrl?: string }): Promise<BalanceResult> {
