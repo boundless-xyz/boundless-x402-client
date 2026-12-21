@@ -1,7 +1,7 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from "node:http";
 import type { AddressInfo } from "node:net";
 import { Readable } from "node:stream";
-import type { ChargeEvent } from "./client.js";
+import { strip, type ChargeEvent } from "./client.js";
 
 /** The only routes the proxy forwards. No topup, key or balance: those never go through a local port. */
 const ALLOWED: Record<string, string> = {
@@ -16,7 +16,7 @@ export function routeUpstream(upstream: string, method: string, pathAndQuery: st
   const [path, ...q] = pathAndQuery.split("?");
   const mapped = ALLOWED[`${method} ${path}`];
   if (!mapped) return undefined;
-  return `${upstream.replace(/\/+$/, "")}${mapped}${q.length ? `?${q.join("?")}` : ""}`;
+  return `${strip(upstream)}${mapped}${q.length ? `?${q.join("?")}` : ""}`;
 }
 
 /** Browsers always send Origin on cross-origin POSTs and Sec-Fetch-Site on every request; real tools send neither. */
